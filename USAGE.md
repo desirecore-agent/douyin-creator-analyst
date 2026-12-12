@@ -20,6 +20,8 @@
 
 三个技能随安装默认启用。第一次分析优先用巨章受管的 uv、Python 3.13 和 FFmpeg 套件，并沿用可用的 Git。联网准备固定版本的 Rea-Video CLI、依赖和识别模型后，视频默认在本地分析。
 
+如果旧智能体提示找不到 Rea-Video，请在该智能体的「技能管理」确认安装并启用了 `rea-video`。先用一条本地视频试跑，检查报告、时码和关键帧，以及 `videomd --check` 的结果。
+
 ## English
 
 ### Start with one video
@@ -41,3 +43,5 @@ A list of video links or local files also works. The bundled downloader can save
 ### Local setup
 
 All three skills are enabled at install. The Agent prefers DesireCore's managed uv, Python 3.13, and FFmpeg toolkit and uses the available Git. First analysis needs network access to provision the pinned CLI, packages, and recognition models. Video analysis runs locally by default.
+
+If an older Agent reports that Rea-Video is missing, open its skill manager and check that `rea-video` is installed and enabled. Try one local video first and check its report, timestamps, keyframes, and `videomd --check` result.
