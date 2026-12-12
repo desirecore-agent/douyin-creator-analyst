@@ -16,16 +16,23 @@ compatibility: 需要 DesireCore 命令执行权限。优先使用巨章受管�
 
 ## 确认本地 CLI
 
-使用随包启用的 rea-video 技能了解产物。从当前会话环境的 `Managed runtimes` 获取受管 uv、Python 3.13、FFmpeg 和 FFprobe 的绝对路径。优先用这些路径执行，并把受管 FFmpeg/FFprobe 的目录加入本次命令的 PATH，让 Rea-Video 的子进程使用同一套工具。在相同执行环境检查 `git --version`，通过后沿用现有 Git。受管组件还在准备时，先等应用完成准备。没有受管路径时，核对设备上已有的相应工具并报告实际缺项。
+先调用 Skill 工具加载 `rea-video`，来源为 `agent`。引用其报告和时码规范，CLI 的安装和执行使用本节的固定来源。技能加载失败时，到本智能体的技能管理确认安装和启用状态，并在回执中记录实际结果。
 
-以下命令中的 `UV_BIN` 和 `PYTHON_BIN` 是刚核实的绝对路径。Windows PowerShell 用调用运算符 `& $UV_BIN`，并把 `--python` 参数设为 `$PYTHON_BIN`。uv 使用这个解释器准备隔离的 CLI 环境并复用缓存。检查默认模型缓存可下载、工作目录可写、空间足够。首次下载 CLI、Python 依赖和语音/OCR 模型可能耗时，给用户看到实际进度。命令执行及联网服从当前环境授权。
+从当前会话的 `Managed runtimes` 获取受管 uv、Python 3.13、FFmpeg 和 ffprobe 的绝对路径。用受管 uv 和 Python 准备隔离的 CLI 环境，直接用受管 ffprobe 核验媒体，把 FFmpeg 所在目录放到当前命令的 PATH 最前面，供 Rea-Video 子进程使用。在同一执行环境检查 `git --version`。受管组件还在准备时先等待就绪。缺少受管路径时，核实并记录设备上实际可用的工具和缺项。
+
+设置 `UV_BIN`、`PYTHON_BIN`、`FFMPEG_BIN` 和 `FFPROBE_BIN` 为刚核实的绝对路径。Windows PowerShell 中用调用运算符 `&` 执行绝对路径，用 `Split-Path` 和分号把 FFmpeg 的目录加入本次会话的 PATH。首次准备 CLI、Python 依赖和识别模型需要联网。检查缓存目录可写，并向用户报告实际进度。
 
 ```sh
-"$UV_BIN" tool run --python "$PYTHON_BIN" --from "rea-video[ocr,asr] @ git+https://github.com/JuneYaooo/rea-video.git@a124acd4a02b3a9b72b9e7dedca5d1bfcda2a7b8" rea-video --help
-"$UV_BIN" tool run --python "$PYTHON_BIN" --from "rea-video[ocr,asr] @ git+https://github.com/JuneYaooo/rea-video.git@a124acd4a02b3a9b72b9e7dedca5d1bfcda2a7b8" rea-video decompose "sample.mp4" -o "analysis/sample" --no-vlm --workers 1
+export PATH="$(dirname "$FFMPEG_BIN"):$PATH"
+REA_PACKAGE="rea-video[ocr,asr] @ git+https://github.com/JuneYaooo/rea-video.git@a124acd4a02b3a9b72b9e7dedca5d1bfcda2a7b8"
+"$FFPROBE_BIN" -v error -show_format -show_streams -of json "sample.mp4"
+"$UV_BIN" tool run --python "$PYTHON_BIN" --from "$REA_PACKAGE" rea-video decompose "sample.mp4" -o "analysis/sample" --no-vlm --no-stems --workers 1
+"$UV_BIN" tool run --python "$PYTHON_BIN" --from "$REA_PACKAGE" rea-video videomd --check "analysis/sample"
 ```
 
-按同一前缀运行上游文档里的 `summary`、`review` 等 CLI 子命令。默认本地处理，显式传 `--no-vlm` 覆盖可能已启用的用户偏好，并省略外部复刻选项。核对结果中的实际视觉、OCR、ASR 状态。对外部模型传输素材或产生费用的调用单独确认连接、用途、授权和费用。缺运行依赖时注明缺项，用用户已有的视频拆解、识别稿或截图继续适用的工作；没有分析证据时只做相应范围内的元数据盘点。
+逐阶段核对退出码，确认本轮输出的报告、关键帧和时码可读取。检查实际 OCR、ASR 状态，保留命令、运行时版本与首个错误。首次安装验收可用空的 uv 缓存、工具目录及模型目录，核对已安装包的 `direct_url.json` 对应固定提交。对已有作品的普通分析复用 uv 的环境和模型缓存。
+
+按同一前缀运行 `summary`、`review` 等子命令。默认使用 `--no-vlm` 本地处理。上面的单条验证使用 `--no-stems` 跳过音轨分离，任务需要分轨时按技能文档执行。对外部模型传输素材或产生费用的调用单独确认连接、用途、授权和费用。缺运行依赖时注明缺项，可用用户已有的拆解、识别稿或截图继续适用的工作。
 
 ## 逐条留证并续跑
 
